@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Happy Birthday</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@700;900&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#060010;display:flex;align-items:center;justify-content:center;
+  min-height:100vh;min-height:100dvh;overflow:hidden;font-family:'Nunito',sans-serif;
+}
+
+/* COUNTDOWN */
+#cd-screen{
+  position:fixed;inset:0;z-index:999;
+  background:radial-gradient(ellipse at center,#1a0520 0%,#060010 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+#cd-ring1{position:absolute;width:min(300px,75vw);height:min(300px,75vw);border-radius:50%;border:2px solid rgba(255,105,157,0.3);animation:ringIn 0.6s ease-out both}
+#cd-ring2{position:absolute;width:min(400px,95vw);height:min(400px,95vw);border-radius:50%;border:1px solid rgba(255,105,157,0.12);animation:ringIn 0.7s ease-out 0.12s both}
+#cd-ring3{position:absolute;width:min(480px,98vw);height:min(480px,98vw);border-radius:50%;border:1px solid rgba(255,105,157,0.06);animation:ringIn 0.8s ease-out 0.22s both}
+@keyframes ringIn{from{transform:scale(0.2);opacity:0}to{transform:scale(1);opacity:1}}
+#cd-num{font-family:'Pacifico',cursive;font-size:clamp(110px,28vw,190px);line-height:1;color:#fff;text-shadow:0 0 60px #ff6b9d,0 0 120px #ff3377;position:relative;z-index:2}
+#cd-label{font-size:clamp(12px,3.5vw,17px);color:rgba(255,180,200,0.55);letter-spacing:6px;text-transform:uppercase;margin-top:14px;position:relative;z-index:2}
+.cd-in{animation:cdIn 0.6s cubic-bezier(.34,1.56,.64,1) both}
+.cd-out{animation:cdOut 0.3s ease-in both}
+@keyframes cdIn{from{transform:scale(2.8);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes cdOut{to{transform:scale(0.1);opacity:0}}
+
+/* SCENE */
+#scene{
+  position:fixed;inset:0;
+  background:radial-gradient(ellipse at 50% 40%,#1a0520 0%,#060010 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 1s ease;overflow:hidden;padding:10px 0;
+}
+#scene.show{opacity:1}
+
+.fdot{position:absolute;border-radius:50%;animation:fdotUp linear infinite;pointer-events:none}
+@keyframes fdotUp{0%{transform:translateY(110vh);opacity:0}8%{opacity:1}92%{opacity:0.4}100%{transform:translateY(-60px);opacity:0}}
+
+/* LAYOUT */
+#cake-scene{display:flex;flex-direction:column;align-items:center;position:relative;margin-top:10px}
+
+/* CAKE */
+#cake-svg-wrap{position:relative;opacity:0;transition:opacity 0.5s ease}
+#cake-svg-wrap.show{opacity:1}
+#cake-canvas{display:block}
+
+/* FLYING DECORATIONS - HTML elements that fly onto cake */
+.fly-deco{
+  position:fixed;
+  pointer-events:none;
+  z-index:200;
+  will-change:transform,opacity;
+  transform-origin:center center;
+}
+
+/* FLOWER SVG element */
+.fly-flower{width:32px;height:32px}
+.fly-pearl{width:12px;height:12px;border-radius:50%}
+.fly-bow{width:44px;height:28px}
+.fly-sparkle{width:20px;height:20px}
+.fly-rosette{width:30px;height:30px}
+
+/* TEXT */
+#bday-text{
+  font-family:'Pacifico',cursive;font-size:clamp(22px,7vw,38px);
+  background:linear-gradient(135deg,#ffd700,#ff8800,#ff4466,#ff8800,#ffd700);
+  background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(255,170,0,0.5));
+  opacity:0;transform:translateY(26px) scale(0.78);
+  transition:all 0.8s cubic-bezier(.34,1.45,.64,1);
+  margin-top:12px;margin-bottom:4px;text-align:center;
+  animation:shimmer 3s linear infinite;white-space:nowrap;
+}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:250%}}
+#bday-text.show{opacity:1;transform:translateY(0) scale(1)}
+#sub-text{font-size:clamp(10px,3vw,13px);color:rgba(255,200,175,0.6);letter-spacing:4px;text-transform:uppercase;opacity:0;transform:translateY(10px);transition:all 0.5s ease 0.2s;margin-bottom:14px}
+#sub-text.show{opacity:1;transform:translateY(0)}
+
+/* CONFETTI */
+.conf{position:fixed;pointer-events:none;animation:cfall linear forwards;z-index:300}
+@keyframes cfall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(800deg);opacity:0}}
+
+/* REPLAY */
+#replay-btn{padding:clamp(8px,2vw,10px) clamp(20px,5vw,30px);border-radius:50px;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,200,130,0.3);color:rgba(255,215,160,0.75);font-size:clamp(11px,3vw,13px);font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:all 0.3s;opacity:0}
+#replay-btn:hover{background:rgba(255,200,60,0.14);border-color:rgba(255,200,60,0.65);color:#ffd700;transform:scale(1.05)}
+#replay-btn.show{opacity:1}
+
+/* GLOW */
+#cake-glow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,80,120,0.18) 0%,transparent 70%);pointer-events:none;z-index:0;filter:blur(30px);opacity:0;transition:opacity 1s ease}
+#cake-glow.show{opacity:1}
+
+/* BOOK OVERLAY */
+#book-overlay{
+  position:fixed;inset:0;z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity 0.6s ease;
+}
+#book-overlay.show{opacity:1;pointer-events:auto}
+#book-bg-blur{
+  position:absolute;inset:0;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  background:rgba(10,0,20,0.2);
+}
+
+/* CLOSED BOOK */
+#book-closed{
+  position:relative;z-index:2;
+  width:min(290px,46vw);
+  height:min(380px,70vh);
+  background:linear-gradient(145deg,#fff0f5,#ffe4ee);
+  border-radius:4px 20px 20px 4px;
+  box-shadow:
+    -10px 0 0 #e8b4c8,
+    -18px 2px 0 #d9a0b8,
+    0 24px 70px rgba(0,0,0,0.6),
+    0 4px 20px rgba(255,100,150,0.35);
+  padding:44px 32px 36px;
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  transform-origin:center center;
+  cursor:pointer;
+}
+#book-closed.wiggle{animation:bookWiggle 0.7s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes bookWiggle{
+  0%{transform:rotate(0deg) scale(1)}
+  15%{transform:rotate(-4deg) scale(1.04)}
+  30%{transform:rotate(4deg) scale(1.06)}
+  45%{transform:rotate(-3deg) scale(1.04)}
+  60%{transform:rotate(3deg) scale(1.03)}
+  75%{transform:rotate(-1.5deg) scale(1.01)}
+  100%{transform:rotate(0deg) scale(1)}
+}
+#book-closed .bc-dear{font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;color:#cc6688;letter-spacing:1px}
+#book-closed .bc-title{font-family:'Pacifico',cursive;font-size:38px;background:linear-gradient(135deg,#ff3377,#ff8800);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.25}
+#book-closed .bc-sub{font-family:'Nunito',sans-serif;font-size:12px;color:#cc8899;font-style:italic;letter-spacing:0.5px;max-width:220px}
+#book-closed .bc-tap{
+  font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;
+  color:#ff5588;letter-spacing:1px;direction:rtl;
+  animation:tapPulse 1.4s ease-in-out infinite;
+  margin-top:4px;
+}
+@keyframes tapPulse{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+#book-closed .bc-line{width:80px;height:2px;background:linear-gradient(90deg,transparent,#ffaacc,transparent);border-radius:2px}
+
+/* OPEN BOOK */
+#book-open{
+  position:relative;z-index:2;
+  display:none;
+  width:min(580px,92vw);
+  height:min(380px,70vh);
+  transform-style:preserve-3d;
+}
+#book-open.show{display:flex}
+#book-left{
+  flex:1;
+  background:linear-gradient(160deg,#ffe8f0,#ffd0e4);
+  border-radius:16px 0 0 16px;
+  box-shadow:-8px 0 0 #d9a0b8 inset, 0 20px 60px rgba(0,0,0,0.5);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 20px;gap:8px;
+  border-right:3px solid rgba(200,100,140,0.3);
+  position:relative;overflow:hidden;
+}
+#book-left::after{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:18px;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,0.08));
+}
+#book-left .bl-dear{font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;color:#cc5577;letter-spacing:1px}
+#book-left .bl-title{font-family:'Pacifico',cursive;font-size:26px;background:linear-gradient(135deg,#ff3377,#ff8800);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+#book-left .bl-sub{font-family:'Nunito',sans-serif;font-size:10px;color:#cc8899;font-style:italic;text-align:center}
+
+#book-right{
+  flex:1;
+  border-radius:0 16px 16px 0;
+  box-shadow:8px 0 0 #cc1144 inset, 0 20px 60px rgba(0,0,0,0.5);
+  display:flex;flex-direction:column;
+  position:relative;
+  overflow:visible;
+  perspective:1200px;
+  background:transparent;
+}
+#book-right-placeholder{display:none;}
+/* PAGE SWITCHER - 3D FLIP */
+#pages-wrap{
+  flex:1;position:relative;
+  overflow:visible;
+}
+/* The flipping card - covers entire book-right area */
+.page-flip-card{
+  position:absolute;inset:0;
+  transform-style:preserve-3d;
+  transition:transform 0.75s cubic-bezier(.645,.045,.355,1);
+  transform-origin:left center;
+}
+.page-flip-card.flipped{
+  transform:rotateY(-180deg);
+}
+/* Both faces */
+.page-face{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  background:linear-gradient(160deg,#ff4488,#ff2266);
+  border-radius:0 16px 16px 0;
+  padding:28px 24px 16px;
+  box-shadow:8px 0 0 #cc1144 inset;
+}
+/* back face rotated, text stays readable */
+.page-face.back{
+  transform:rotateY(180deg);
+}
+.page-face-header{
+  font-family:'Pacifico',cursive;font-size:16px;
+  color:rgba(255,255,255,0.85);
+  text-align:center;margin-bottom:12px;
+}
+.page-face-content{
+  font-family:'Amiri',serif;font-size:clamp(14px,3vw,18px);
+  color:rgba(255,255,255,0.95);line-height:2;font-weight:400;
+  direction:rtl;text-align:right;
+  flex:1;overflow-y:auto;
+  position:relative;
+}
+.page-face-content::-webkit-scrollbar{width:3px}
+.page-face-content::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.3);border-radius:2px}
+/* Old classes kept for compatibility */
+.book-page{ display:none; }
+.book-page.hidden{ display:none; }
+/* Extra pages 3 & 4 */
+.page-extra{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  background:linear-gradient(160deg,#ff4488,#ff2266);
+  border-radius:0 16px 16px 0;
+  padding:28px 24px 16px;
+  box-shadow:8px 0 0 #cc1144 inset;
+  opacity:0;pointer-events:none;
+  transform:translateX(100%);
+  transition:opacity 0.5s ease, transform 0.6s cubic-bezier(.77,0,.18,1);
+  z-index:5;
+}
+.page-extra.active{
+  opacity:1;pointer-events:auto;transform:translateX(0);
+}
+.flip-btn{
+  font-family:'Amiri',serif;font-size:13px;font-weight:700;
+  color:rgba(255,255,255,0.7);text-align:center;
+  background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);
+  border-radius:20px;padding:6px 18px;cursor:pointer;
+  margin-top:8px;transition:all 0.3s;direction:rtl;
+  animation:tapPulse 1.4s ease-in-out infinite;
+  align-self:center;
+}
+.flip-btn:hover{background:rgba(255,255,255,0.28);color:#fff}
+#book-close-btn{
+  position:absolute;top:10px;right:14px;
+  background:none;border:none;color:rgba(255,255,255,0.6);
+  font-size:20px;cursor:pointer;padding:4px;line-height:1;
+  transition:color 0.2s;z-index:10;
+}
+#book-close-btn:hover{color:#fff}
+
+/* BOOK OPEN ANIMATION */
+@keyframes bookOpenAnim{
+  0%{transform:scaleX(0);opacity:0}
+  60%{transform:scaleX(1.04);opacity:1}
+  100%{transform:scaleX(1);opacity:1}
+}
+#book-open.animate{animation:bookOpenAnim 0.7s cubic-bezier(.34,1.45,.64,1) both}
+
+/* MOBILE: hide left panel on pages 2-3-4 */
+@media (max-width:600px){
+  #book-open.content-page #book-left{
+    display:none !important;
+  }
+  #book-open.content-page #book-right{
+    border-radius:16px !important;
+  }
+  #book-open.content-page .page-face,
+  #book-open.content-page .page-extra{
+    border-radius:16px !important;
+  }
+  /* face-2 on mobile: skip 3D flip, use slide like page-extra */
+  #book-open.content-page #face-2{
+    transform:translateX(100%) !important;
+    backface-visibility:visible !important;
+    -webkit-backface-visibility:visible !important;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.5s ease, transform 0.6s cubic-bezier(.77,0,.18,1);
+    z-index:5;
+  }
+  #book-open.content-page #face-2.mobile-active{
+    transform:translateX(0) !important;
+    opacity:1;
+    pointer-events:auto;
+  }
+  /* hide face-1 smoothly when moving to face-2 on mobile */
+  #face-1.mobile-hidden{
+    opacity:0 !important;
+    pointer-events:none !important;
+    transition:opacity 0.3s ease !important;
+  }
+}
+
+/* SLIDE OUT TRANSITION */
+#scene.slide-out{transition:transform 1s cubic-bezier(.55,0,.85,.35),opacity 1s ease;transform:translateX(120vw);opacity:0}
+.fly-deco.slide-out{transition:transform 1s cubic-bezier(.55,0,.85,.35),opacity 1s ease !important;opacity:0 !important}
+
+/* TYPING SCREEN */
+#typing-screen{
+  position:fixed;inset:0;background:#fbe6ee;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;
+  opacity:0;pointer-events:none;transition:opacity 0.8s ease;
+  font-family:'Nunito',sans-serif;font-size:clamp(20px,6vw,42px);font-weight:900;color:#ff5588;
+  text-align:left;padding:40px 30px;letter-spacing:1px;overflow:hidden;
+}
+#typing-screen.show{opacity:1;pointer-events:auto}
+#typing-cursor,#happy-cursor{display:inline-block;margin-left:4px;animation:blinkCursor 0.8s step-end infinite;color:#ff5588}
+@keyframes blinkCursor{0%,50%{opacity:1}50.01%,100%{opacity:0}}
+#typing-text,#happy-text{text-shadow:2px 2px 0 rgba(255,120,160,0.2);color:#ff5588}
+#happy-text-wrap{margin-top:50px;max-width:90%}
+#typing-text-wrap{margin-top:10px;max-width:90%}
+#view-letter-btn{
+  padding:14px 36px;border-radius:50px;background:#ff5588;color:#fff;
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:clamp(13px,3.5vw,17px);
+  border:none;cursor:pointer;letter-spacing:2px;text-transform:uppercase;
+  opacity:0;transform:translateY(14px);transition:opacity 0.5s cubic-bezier(.34,1.45,.64,1), transform 0.5s cubic-bezier(.34,1.45,.64,1), box-shadow 0.3s;
+  box-shadow:0 6px 18px rgba(255,85,136,0.4);
+  align-self:center;margin-top:auto;margin-bottom:60px;
+}
+#view-letter-btn.show{opacity:1;transform:translateY(0);animation:notifShake 2s cubic-bezier(.36,.07,.19,.97) infinite}
+#view-letter-btn.stopped{animation:none !important;box-shadow:0 3px 10px rgba(255,85,136,0.2)}
+#view-letter-btn:hover{box-shadow:0 10px 28px rgba(255,85,136,0.55)}
+@keyframes notifShake{
+  0%,60%,100%{transform:rotate(0deg) scale(1)}
+  62%{transform:rotate(-13deg) scale(1.09)}
+  65%{transform:rotate(13deg) scale(1.11)}
+  68%{transform:rotate(-10deg) scale(1.08)}
+  71%{transform:rotate(10deg) scale(1.06)}
+  74%{transform:rotate(-5deg) scale(1.03)}
+  77%{transform:rotate(5deg) scale(1.02)}
+  80%{transform:rotate(0deg) scale(1)}
+}
+
+/* BUNTING / GARLAND ON TOP CORNERS */
+.bunting{position:absolute;top:0;pointer-events:none;z-index:1}
+.bunting-left{left:0}
+.bunting-right{right:0;transform:scaleX(-1)}
+.bunting .flag{position:absolute;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:26px solid;}
+
+</style>
+</head>
+<body>
+
+<div id="cd-screen">
+  <div id="cd-ring3"></div><div id="cd-ring2"></div><div id="cd-ring1"></div>
+  <div id="cd-num">3</div>
+  <div id="cd-label">Get Ready...</div>
+</div>
+
+<div id="scene">
+  <div id="bday-text">Happy Birthday!</div>
+  <div id="sub-text">Make a Wish ✨</div>
+  <div id="cake-scene">
+    <div id="cake-glow"></div>
+    <div id="cake-svg-wrap">
+      <canvas id="cake-canvas"></canvas>
+    </div>
+  </div>
+  <button id="replay-btn" onclick="goToTyping()">اضغط التالي</button>
+</div>
+
+<div id="typing-screen">
+  <div class="bunting bunting-left" id="bunting-left"></div>
+  <div class="bunting bunting-right" id="bunting-right"></div>
+  <div id="happy-text-wrap"><span id="happy-text"></span><span id="happy-cursor">|</span></div>
+  <div id="typing-text-wrap"><span id="typing-text"></span><span id="typing-cursor">|</span></div>
+  <button id="view-letter-btn" onclick="this.classList.add('stopped');showBook()">اقرأ الرسالة 🔔</button>
+</div>
+
+<!-- BOOK OVERLAY -->
+<div id="book-overlay">
+  <div id="book-bg-blur"></div>
+
+  <!-- Closed Book -->
+  <div id="book-closed" onclick="openBook()">
+    <div class="bc-dear">Dear Habiba,</div>
+    <div class="bc-line"></div>
+    <div class="bc-title">Happy<br>Birthday!</div>
+    <div class="bc-sub">A very special message just for you... 💌</div>
+    <div class="bc-tap">👆 اضغط على الكتاب</div>
+  </div>
+
+  <!-- Open Book -->
+  <div id="book-open">
+    <div id="book-left">
+      <div class="bl-dear">Dear Habiba,</div>
+      <div class="bl-title">Happy<br>Birthday!</div>
+      <div class="bl-sub">A very special message<br>just for you... 💌</div>
+    </div>
+    <div id="book-right">
+      <button id="book-close-btn" onclick="closeBook()">✕</button>
+      <div id="pages-wrap">
+        <div class="page-flip-card" id="page-flip-card">
+          <!-- Page 1 FRONT -->
+          <div class="page-face" id="face-1">
+            <div class="page-face-header">To You!</div>
+            <div class="page-face-content" id="letter-content"></div>
+            <button class="flip-btn" onclick="goToPage(2)">📖 دوس عشان تقلب الصفحة</button>
+          </div>
+          <!-- Page 2 BACK of card 1 / will show on flip -->
+          <div class="page-face back" id="face-2">
+            <div class="page-face-header">To You!</div>
+            <div class="page-face-content" id="letter-content2"></div>
+            <button class="flip-btn" onclick="goToPage(3)">📖 دوس عشان تقلب الصفحة</button>
+          </div>
+        </div>
+        <!-- Page 3 - hidden initially, slides in -->
+        <div class="page-extra" id="face-3">
+          <div class="page-face-header">To You!</div>
+          <div class="page-face-content" id="letter-content3"></div>
+          <button class="flip-btn" onclick="goToPage(4)">📖 دوس عشان تقلب الصفحة</button>
+        </div>
+        <!-- Page 4 - hidden initially -->
+        <div class="page-extra" id="face-4">
+          <div class="page-face-header">To You!</div>
+          <div class="page-face-content" id="letter-content4"></div>
+          <button class="flip-btn" onclick="goToPage(1)">↩ ارجع للبداية</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== RESPONSIVE ===== */
+const CANVAS_BASE_W=320, CANVAS_BASE_H=240;
+let SCALE=1;
+function resizeCanvas(){
+  const vw=Math.min(window.innerWidth,480);
+  SCALE=Math.min(vw/CANVAS_BASE_W,1.1);
+  const canvas=document.getElementById('cake-canvas');
+  canvas.width=Math.round(CANVAS_BASE_W*SCALE);
+  canvas.height=Math.round(CANVAS_BASE_H*SCALE);
+  canvas.style.width=canvas.width+'px';
+  canvas.style.height=canvas.height+'px';
+  const glow=document.getElementById('cake-glow');
+  glow.style.width=canvas.width*1.3+'px';glow.style.height=canvas.height*1.2+'px';
+  glow.style.left=-(canvas.width*0.15)+'px';glow.style.top=-(canvas.height*0.1)+'px';
+}
+resizeCanvas();
+
+const COLS=['#ff6b9d','#ffd700','#80b8ff','#70eeaa','#ffaa44','#ff88cc','#cc55ff'];
+
+function makeFloats(){
+  const s=document.getElementById('scene');
+  for(let i=0;i<26;i++){
+    const d=document.createElement('div');d.className='fdot';
+    const sz=3+Math.random()*8;
+    d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;background:${COLS[i%COLS.length]};opacity:${0.08+Math.random()*0.15};animation-duration:${10+Math.random()*14}s;animation-delay:${Math.random()*12}s`;
+    s.appendChild(d);
+  }
+}
+
+/* ===== EASING ===== */
+const easeOutBack  = t=>{ if(t<=0)return 0;if(t>=1)return 1; return 1+2.7*(t-1)**3+1.7*(t-1)**2; };
+const easeOutElastic = t=>{ if(t===0||t===1)return t; return Math.pow(2,-10*t)*Math.sin((t*10-0.75)*(2*Math.PI/3))+1; };
+const easeInOutQuad = t=>t<0.5?2*t*t:1-(-2*t+2)**2/2;
+const easeOutQuint = t=>1-(1-t)**5;
+const easeInOutCubic = t=>t<0.5?4*t**3:1-(-2*t+2)**3/2;
+
+/* ===== COLOR HELPERS ===== */
+function hexToRGB(hex){return[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]}
+function adjustBrightness(hex,f){const[r,g,b]=hexToRGB(hex);return`rgb(${Math.round(r*f)},${Math.round(g*f)},${Math.round(b*f)})`}
+function lighten(hex,a){const[r,g,b]=hexToRGB(hex);return`rgb(${Math.min(255,Math.round(r+(255-r)*a))},${Math.min(255,Math.round(g+(255-g)*a))},${Math.min(255,Math.round(b+(255-b)*a))})`}
+function darken(hex,a){const[r,g,b]=hexToRGB(hex);return`rgb(${Math.round(r*(1-a))},${Math.round(g*(1-a))},${Math.round(b*(1-a))})`}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath()}
+
+/* ===== CAKE DRAW ===== */
+function drawCake(canvas,progress){
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height,S=SCALE;
+  ctx.clearRect(0,0,W,H);
+
+  const p1=Math.min(Math.max((progress-0)/0.30,0),1);
+  const p2=Math.min(Math.max((progress-0.25)/0.30,0),1);
+  const p3=Math.min(Math.max((progress-0.48)/0.30,0),1);
+  const pd=Math.min(Math.max((progress-0.78)/0.22,0),1);
+
+  const e1=easeOutElastic(p1),e2=easeOutElastic(p2),e3=easeOutElastic(p3),ed=easeOutQuint(pd);
+  const cx=W/2;
+  const L1={w:S*282,h:S*76,y:H-S*18-S*76,rx:S*10};
+  const L2={w:S*210,h:S*66,y:L1.y-S*66+S*5,rx:S*8};
+  const L3={w:S*148,h:S*56,y:L2.y-S*56+S*5,rx:S*7};
+
+  if(e1>0) drawPlate(ctx,cx,H,S,e1);
+  drawLayer(ctx,cx,L1,e1,S,'#c8506a','#943848','#782838');
+  drawLayer(ctx,cx,L2,e2,S,'#d06070','#a84060','#883050');
+  drawLayer(ctx,cx,L3,e3,S,'#b84870','#983060','#782050');
+
+  if(ed>0){
+    drawSparkles(ctx,cx,L3.y-S*12,S,ed);
+  }
+}
+
+function drawPlate(ctx,cx,H,S,ep){
+  ctx.save();ctx.globalAlpha=Math.min(ep,1);
+  ctx.beginPath();ctx.ellipse(cx,H-S*8,S*155,S*9,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(0,0,0,0.45)';ctx.filter='blur(6px)';ctx.fill();ctx.filter='none';
+  const gPlate=ctx.createLinearGradient(cx-S*155,H-S*16,cx+S*155,H-S*16);
+  gPlate.addColorStop(0,'#7a5a18');gPlate.addColorStop(0.12,'#c89030');gPlate.addColorStop(0.5,'#eed858');gPlate.addColorStop(0.88,'#c89030');gPlate.addColorStop(1,'#7a5a18');
+  ctx.beginPath();ctx.ellipse(cx,H-S*14,S*148,S*11,0,0,Math.PI*2);
+  ctx.fillStyle=gPlate;ctx.shadowColor='rgba(0,0,0,0.6)';ctx.shadowBlur=10;ctx.shadowOffsetY=4;ctx.fill();
+  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  ctx.beginPath();ctx.ellipse(cx,H-S*18,S*144,S*8,0,Math.PI,Math.PI*2);
+  ctx.strokeStyle='rgba(255,240,150,0.55)';ctx.lineWidth=S*1.5;ctx.stroke();
+  ctx.restore();
+}
+
+function drawLayer(ctx,cx,L,ep,S,col1,col2,col3){
+  if(ep<=0)return;
+  ctx.save();
+  const dropY=(1-ep)*(-S*110);
+  const squishX=1+Math.sin(ep*Math.PI)*0.04*(1-ep);
+  const squishY=1-Math.sin(ep*Math.PI)*0.06*(1-ep);
+  ctx.translate(cx,0);ctx.scale(squishX,squishY);ctx.translate(-cx,0);ctx.translate(0,dropY);
+  ctx.globalAlpha=Math.min(ep*3,1);
+  const x=cx-L.w/2,y=L.y,w=L.w,h=L.h,r=L.rx;
+  if(ep<0.6){
+    ctx.save();ctx.globalAlpha=(1-ep/0.6)*0.18;ctx.translate(0,-S*20*(1-ep));
+    roundRect(ctx,x,y,w,h,r);ctx.fillStyle=col1;ctx.fill();ctx.restore();
+  }
+  ctx.shadowColor='rgba(0,0,0,0.6)';ctx.shadowBlur=S*20;ctx.shadowOffsetY=S*10;
+  const gBody=ctx.createLinearGradient(x,y,x+w,y);
+  gBody.addColorStop(0,col3);gBody.addColorStop(0.06,adjustBrightness(col2,0.7));gBody.addColorStop(0.18,col2);gBody.addColorStop(0.5,col1);gBody.addColorStop(0.82,col2);gBody.addColorStop(0.94,adjustBrightness(col2,0.7));gBody.addColorStop(1,col3);
+  roundRect(ctx,x,y,w,h,r);ctx.fillStyle=gBody;ctx.fill();
+  ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  const gVert=ctx.createLinearGradient(x,y,x,y+h);
+  gVert.addColorStop(0,'rgba(255,255,255,0.12)');gVert.addColorStop(0.3,'rgba(255,255,255,0.03)');gVert.addColorStop(1,'rgba(0,0,0,0.18)');
+  roundRect(ctx,x,y,w,h,r);ctx.fillStyle=gVert;ctx.fill();
+  ctx.save();roundRect(ctx,x,y,w,h,r);ctx.clip();
+  for(let i=0;i<h;i+=S*8){ctx.fillStyle=i%(S*16)<S*8?'rgba(255,255,255,0.03)':'rgba(0,0,0,0.025)';ctx.fillRect(x,y+i,w,S*4);}
+  ctx.restore();
+  const gTop=ctx.createRadialGradient(cx,y-S*3,0,cx,y-S*3,w/2);
+  gTop.addColorStop(0,'rgba(255,255,255,0.25)');gTop.addColorStop(0.5,'rgba(255,255,255,0.12)');gTop.addColorStop(1,'rgba(0,0,0,0.05)');
+  ctx.beginPath();ctx.ellipse(cx,y,w/2,S*11,0,0,Math.PI*2);ctx.fillStyle=gTop;ctx.fill();
+  const gcream=ctx.createLinearGradient(cx-w/2,y,cx+w/2,y);
+  gcream.addColorStop(0,'rgba(255,248,240,0)');gcream.addColorStop(0.06,'rgba(255,248,240,0.9)');gcream.addColorStop(0.5,'#fffaf5');gcream.addColorStop(0.94,'rgba(255,248,240,0.9)');gcream.addColorStop(1,'rgba(255,248,240,0)');
+  ctx.beginPath();ctx.ellipse(cx,y,w/2+S*3,S*11,0,0,Math.PI*2);ctx.fillStyle=gcream;ctx.fill();
+  const gSpec=ctx.createLinearGradient(x+w*0.1,y+h*0.05,x+w*0.45,y+h*0.45);
+  gSpec.addColorStop(0,'rgba(255,255,255,0.22)');gSpec.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.save();roundRect(ctx,x,y,w,h,r);ctx.clip();ctx.fillStyle=gSpec;ctx.fillRect(x,y,w*0.5,h*0.5);ctx.restore();
+  ctx.restore();
+}
+
+function drawFrostingDrips(ctx,cx,L,S,ed){
+  ctx.save();
+  const dripData=[{ox:-L.w/2+S*16,len:S*24},{ox:-L.w/2+S*50,len:S*14},{ox:-L.w/2+S*90,len:S*30},{ox:0,len:S*18},{ox:L.w/2-S*16,len:S*22},{ox:L.w/2-S*52,len:S*12},{ox:-S*30,len:S*20},{ox:S*30,len:S*16}];
+  dripData.forEach((d,i)=>{
+    if(cx+d.ox<cx-L.w/2+S*6||cx+d.ox>cx+L.w/2-S*6)return;
+    const dx=cx+d.ox,y=L.y;
+    const dripP=Math.min(ed*1.8-i*0.04,1);if(dripP<=0)return;
+    const dlen=d.len*easeOutQuint(dripP);
+    const gc=ctx.createLinearGradient(dx,y,dx,y+dlen+S*6);
+    gc.addColorStop(0,'rgba(255,252,245,0.95)');gc.addColorStop(0.6,'rgba(255,240,220,0.85)');gc.addColorStop(1,'rgba(255,225,200,0.6)');
+    ctx.beginPath();ctx.moveTo(dx-S*4,y-S*2);ctx.bezierCurveTo(dx-S*5,y+dlen*0.5,dx-S*3,y+dlen,dx,y+dlen+S*5);ctx.bezierCurveTo(dx+S*3,y+dlen,dx+S*5,y+dlen*0.5,dx+S*4,y-S*2);
+    ctx.fillStyle=gc;ctx.globalAlpha=ed*0.92;ctx.fill();
+    ctx.beginPath();ctx.arc(dx,y+dlen+S*5,S*4,0,Math.PI*2);ctx.fillStyle='rgba(255,248,225,0.9)';ctx.fill();
+    ctx.beginPath();ctx.arc(dx-S*1,y+dlen*0.3,S*1.5,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,0.7)';ctx.globalAlpha=ed*0.6;ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawSparkles(ctx,cx,topY,S,ed){
+  const sparkPos=[{x:cx-S*70,y:topY-S*20},{x:cx+S*70,y:topY-S*15},{x:cx-S*40,y:topY-S*35},{x:cx+S*45,y:topY-S*30},{x:cx,y:topY-S*45}];
+  sparkPos.forEach((sp,i)=>{
+    const sP=Math.min(ed*2-i*0.25,1);if(sP<=0)return;
+    ctx.save();ctx.globalAlpha=Math.sin(sP*Math.PI)*0.9;ctx.translate(sp.x,sp.y);ctx.rotate(sP*Math.PI*0.5);
+    const sz=SCALE*(4+i);
+    ctx.beginPath();
+    for(let p=0;p<8;p++){const a=(p/8)*Math.PI*2-Math.PI/2,r2=p%2===0?sz:sz*0.35;if(p===0)ctx.moveTo(Math.cos(a)*r2,Math.sin(a)*r2);else ctx.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);}
+    ctx.closePath();ctx.fillStyle='#ffd700';ctx.fill();ctx.restore();
+  });
+}
+
+/* ===================================================================
+   FLYING HTML DECORATIONS
+   Each decoration is an SVG/div that starts at a random screen edge
+   and flies to its final position on the cake with easeInOutCubic
+   =================================================================== */
+let flyingDecos=[];
+
+function makeSVGFlower(color,centerColor){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('width','32');svg.setAttribute('height','32');
+  // 5 petals
+  for(let p=0;p<5;p++){
+    const angle=(p/5)*Math.PI*2-Math.PI/2;
+    const px=16+Math.cos(angle)*9,py=16+Math.sin(angle)*9;
+    const circle=document.createElementNS(svgNS,'circle');
+    circle.setAttribute('cx',px);circle.setAttribute('cy',py);circle.setAttribute('r','7');
+    circle.setAttribute('fill',color);circle.setAttribute('opacity','0.92');
+    svg.appendChild(circle);
+  }
+  // center
+  const ctr=document.createElementNS(svgNS,'circle');
+  ctr.setAttribute('cx','16');ctr.setAttribute('cy','16');ctr.setAttribute('r','5');
+  ctr.setAttribute('fill',centerColor);svg.appendChild(ctr);
+  const dot=document.createElementNS(svgNS,'circle');
+  dot.setAttribute('cx','16');dot.setAttribute('cy','16');dot.setAttribute('r','2');
+  dot.setAttribute('fill','#ff6622');svg.appendChild(dot);
+  // highlight
+  const hl=document.createElementNS(svgNS,'circle');
+  hl.setAttribute('cx','14');hl.setAttribute('cy','14');hl.setAttribute('r','2');
+  hl.setAttribute('fill','rgba(255,255,255,0.5)');svg.appendChild(hl);
+  return svg;
+}
+
+function makeSVGPearl(){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('viewBox','0 0 14 14');svg.setAttribute('width','14');svg.setAttribute('height','14');
+  const defs=document.createElementNS(svgNS,'defs');
+  const grad=document.createElementNS(svgNS,'radialGradient');
+  grad.setAttribute('id','pg');grad.setAttribute('cx','35%');grad.setAttribute('cy','35%');grad.setAttribute('r','60%');
+  [['0%','#ffffff'],['35%','#f5e8dc'],['70%','#dcc8b4'],['100%','#b89880']].forEach(([o,c])=>{
+    const s=document.createElementNS(svgNS,'stop');s.setAttribute('offset',o);s.setAttribute('stop-color',c);grad.appendChild(s);
+  });
+  defs.appendChild(grad);svg.appendChild(defs);
+  const c=document.createElementNS(svgNS,'circle');
+  c.setAttribute('cx','7');c.setAttribute('cy','7');c.setAttribute('r','6');c.setAttribute('fill','url(#pg)');svg.appendChild(c);
+  const hl=document.createElementNS(svgNS,'circle');
+  hl.setAttribute('cx','5');hl.setAttribute('cy','5');hl.setAttribute('r','1.8');hl.setAttribute('fill','rgba(255,255,255,0.7)');svg.appendChild(hl);
+  return svg;
+}
+
+function makeSVGBow(){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('viewBox','0 0 44 28');svg.setAttribute('width','44');svg.setAttribute('height','28');
+  // left loop
+  const ll=document.createElementNS(svgNS,'ellipse');
+  ll.setAttribute('cx','12');ll.setAttribute('cy','14');ll.setAttribute('rx','12');ll.setAttribute('ry','8');
+  ll.setAttribute('fill','#ff88bb');ll.setAttribute('stroke','rgba(255,255,255,0.35)');ll.setAttribute('stroke-width','1');
+  svg.appendChild(ll);
+  // right loop
+  const rl=document.createElementNS(svgNS,'ellipse');
+  rl.setAttribute('cx','32');rl.setAttribute('cy','14');rl.setAttribute('rx','12');rl.setAttribute('ry','8');
+  rl.setAttribute('fill','#ff88bb');rl.setAttribute('stroke','rgba(255,255,255,0.35)');rl.setAttribute('stroke-width','1');
+  svg.appendChild(rl);
+  // knot
+  const k=document.createElementNS(svgNS,'circle');k.setAttribute('cx','22');k.setAttribute('cy','14');k.setAttribute('r','5.5');k.setAttribute('fill','#ff44aa');svg.appendChild(k);
+  const kh=document.createElementNS(svgNS,'circle');kh.setAttribute('cx','20');kh.setAttribute('cy','12');kh.setAttribute('r','2');kh.setAttribute('fill','rgba(255,255,255,0.45)');svg.appendChild(kh);
+  return svg;
+}
+
+function makeSVGRosette(){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('viewBox','0 0 30 30');svg.setAttribute('width','30');svg.setAttribute('height','30');
+  const defs=document.createElementNS(svgNS,'defs');
+  const rg=document.createElementNS(svgNS,'radialGradient');rg.setAttribute('id','rg');rg.setAttribute('cx','40%');rg.setAttribute('cy','40%');rg.setAttribute('r','60%');
+  [['0%','#ffffff'],['50%','#ffeedd'],['100%','rgba(255,200,160,0)']].forEach(([o,c])=>{const s=document.createElementNS(svgNS,'stop');s.setAttribute('offset',o);s.setAttribute('stop-color',c);rg.appendChild(s);});
+  defs.appendChild(rg);svg.appendChild(defs);
+  const bg=document.createElementNS(svgNS,'circle');bg.setAttribute('cx','15');bg.setAttribute('cy','15');bg.setAttribute('r','13');bg.setAttribute('fill','url(#rg)');svg.appendChild(bg);
+  // spiral path
+  const path=document.createElementNS(svgNS,'path');
+  let d='M15,15';
+  for(let a=0;a<Math.PI*4.5;a+=0.15){const rad=a*0.8;const px=15+Math.cos(a)*rad*0.65;const py=15+Math.sin(a)*rad*0.65-a*0.18;d+=` L${px.toFixed(1)},${py.toFixed(1)}`;}
+  path.setAttribute('d',d);path.setAttribute('stroke','rgba(255,255,255,0.8)');path.setAttribute('stroke-width','2.5');path.setAttribute('fill','none');path.setAttribute('stroke-linecap','round');svg.appendChild(path);
+  const pearl=document.createElementNS(svgNS,'circle');pearl.setAttribute('cx','15');pearl.setAttribute('cy','15');pearl.setAttribute('r','3');pearl.setAttribute('fill','#ffe4cc');svg.appendChild(pearl);
+  return svg;
+}
+
+function makeSVGDrip(){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('viewBox','0 0 20 36');svg.setAttribute('width','20');svg.setAttribute('height','36');
+  const defs=document.createElementNS(svgNS,'defs');
+  const grad=document.createElementNS(svgNS,'linearGradient');
+  grad.setAttribute('id','dg');grad.setAttribute('x1','0');grad.setAttribute('y1','0');grad.setAttribute('x2','0');grad.setAttribute('y2','1');
+  [['0%','rgba(255,252,245,0.95)'],['60%','rgba(255,240,220,0.85)'],['100%','rgba(255,225,200,0.6)']].forEach(([o,c])=>{
+    const s=document.createElementNS(svgNS,'stop');s.setAttribute('offset',o);s.setAttribute('stop-color',c);grad.appendChild(s);
+  });
+  defs.appendChild(grad);svg.appendChild(defs);
+  const path=document.createElementNS(svgNS,'path');
+  path.setAttribute('d','M6,2 C5,12 7,22 10,27 C13,22 15,12 14,2 Z');
+  path.setAttribute('fill','url(#dg)');svg.appendChild(path);
+  const ball=document.createElementNS(svgNS,'circle');
+  ball.setAttribute('cx','10');ball.setAttribute('cy','30');ball.setAttribute('r','5');
+  ball.setAttribute('fill','rgba(255,248,225,0.9)');svg.appendChild(ball);
+  const hl=document.createElementNS(svgNS,'circle');
+  hl.setAttribute('cx','8.5');hl.setAttribute('cy','10');hl.setAttribute('r','1.8');
+  hl.setAttribute('fill','rgba(255,255,255,0.7)');svg.appendChild(hl);
+  return svg;
+}
+
+/* Launch drip decorations one by one, slowly */
+function launchDrips(){
+  const rect=getCakeRect();
+  const S=SCALE;
+  const cx=rect.left+rect.width/2;
+  const L1y=rect.top + (CANVAS_BASE_H*S - S*18 - S*76);
+  const L2y=rect.top + (CANVAS_BASE_H*S - S*18 - S*76 - S*66 + S*5);
+  const L3y=rect.top + (CANVAS_BASE_H*S - S*18 - S*76 - S*66 + S*5 - S*56 + S*5);
+  const L1w=S*282, L2w=S*210, L3w=S*148;
+
+  const DRIP_STAGGER = 350;
+  const DRIP_DUR = 1500;
+  let dripIndex = 0;
+
+  const layers=[
+    {y:L1y, w:L1w, mult:1},
+    {y:L2y, w:L2w, mult:0.85},
+    {y:L3y, w:L3w, mult:0.7}
+  ];
+
+  layers.forEach(layer=>{
+    const dripData=[{ox:-layer.w/2+S*16},{ox:-layer.w/2+S*50},{ox:-layer.w/2+S*90},{ox:0},{ox:layer.w/2-S*16},{ox:layer.w/2-S*52},{ox:-S*30},{ox:S*30}];
+    dripData.forEach(d=>{
+      if(cx+d.ox<cx-layer.w/2+S*6||cx+d.ox>cx+layer.w/2-S*6)return;
+      const el=document.createElement('div');
+      el.className='fly-deco';
+      el.style.width=(20*S)+'px';el.style.height=(36*S)+'px';
+      el.appendChild(makeSVGDrip());
+      const start=randomEdgePoint();
+      const endX=cx+d.ox-10*S;
+      const endY=layer.y-2*S;
+      flyDeco(el, start.x, start.y, endX, endY, dripIndex*DRIP_STAGGER, DRIP_DUR);
+      dripIndex++;
+    });
+  });
+}
+
+
+function randomEdgePoint(){
+  const side=Math.floor(Math.random()*4);
+  switch(side){
+    case 0: return{x:Math.random()*window.innerWidth, y:-40}; // top
+    case 1: return{x:window.innerWidth+40, y:Math.random()*window.innerHeight}; // right
+    case 2: return{x:Math.random()*window.innerWidth, y:window.innerHeight+40}; // bottom
+    default:return{x:-40, y:Math.random()*window.innerHeight}; // left
+  }
+}
+
+/* Build an SVG candle shaped like a digit, with a flame on top */
+function makeDigitCandle(digit, colorTop, colorBottom){
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('viewBox','0 0 60 140');
+  svg.setAttribute('width','100%');svg.setAttribute('height','100%');
+  svg.setAttribute('overflow','visible');
+
+  const defs=document.createElementNS(svgNS,'defs');
+  const grad=document.createElementNS(svgNS,'linearGradient');
+  grad.setAttribute('id','candleGrad-'+digit);grad.setAttribute('x1','0');grad.setAttribute('y1','0');grad.setAttribute('x2','1');grad.setAttribute('y2','0');
+  [['0%',colorTop],['50%',colorBottom],['100%',colorTop]].forEach(([o,c])=>{
+    const s=document.createElementNS(svgNS,'stop');s.setAttribute('offset',o);s.setAttribute('stop-color',c);grad.appendChild(s);
+  });
+  defs.appendChild(grad);svg.appendChild(defs);
+
+  // digit body as text shaped like a thick candle-stroke font
+  const text=document.createElementNS(svgNS,'text');
+  text.setAttribute('x','30');text.setAttribute('y','125');
+  text.setAttribute('text-anchor','middle');
+  text.setAttribute('font-family',"'Nunito', sans-serif");
+  text.setAttribute('font-weight','900');
+  text.setAttribute('font-size','130');
+  text.setAttribute('fill','url(#candleGrad-'+digit+')');
+  text.setAttribute('stroke','rgba(255,255,255,0.25)');
+  text.setAttribute('stroke-width','1');
+  text.textContent=digit;
+  svg.appendChild(text);
+
+  // wick + flame, positioned at top-center of the digit
+  const wick=document.createElementNS(svgNS,'rect');
+  wick.setAttribute('x','28');wick.setAttribute('y','2');wick.setAttribute('width','3');wick.setAttribute('height','12');
+  wick.setAttribute('fill','#333');wick.setAttribute('rx','1');
+  svg.appendChild(wick);
+
+  // outer flame
+  const flOut=document.createElementNS(svgNS,'path');
+  flOut.setAttribute('d','M29.5,-26 C20,-14 18,-2 29.5,4 C41,-2 39,-14 29.5,-26 Z');
+  const gradOut=document.createElementNS(svgNS,'linearGradient');
+  gradOut.setAttribute('id','flOutGrad-'+digit);gradOut.setAttribute('x1','0');gradOut.setAttribute('y1','1');gradOut.setAttribute('x2','0');gradOut.setAttribute('y2','0');
+  [['0%','rgba(255,220,60,0.1)'],['55%','#ffaa00'],['100%','#ff5500']].forEach(([o,c])=>{
+    const s=document.createElementNS(svgNS,'stop');s.setAttribute('offset',o);s.setAttribute('stop-color',c);gradOut.appendChild(s);
+  });
+  defs.appendChild(gradOut);
+  flOut.setAttribute('fill','url(#flOutGrad-'+digit+')');
+  flOut.setAttribute('class','candle-flame-out');
+  svg.appendChild(flOut);
+
+  // inner flame
+  const flIn=document.createElementNS(svgNS,'path');
+  flIn.setAttribute('d','M29.5,-19 C24,-12 23,-4 29.5,0 C36,-4 35,-12 29.5,-19 Z');
+  const gradIn=document.createElementNS(svgNS,'linearGradient');
+  gradIn.setAttribute('id','flInGrad-'+digit);gradIn.setAttribute('x1','0');gradIn.setAttribute('y1','1');gradIn.setAttribute('x2','0');gradIn.setAttribute('y2','0');
+  [['0%','transparent'],['60%','#ffee44'],['100%','#fffde0']].forEach(([o,c])=>{
+    const s=document.createElementNS(svgNS,'stop');s.setAttribute('offset',o);s.setAttribute('stop-color',c);gradIn.appendChild(s);
+  });
+  defs.appendChild(gradIn);
+  flIn.setAttribute('fill','url(#flInGrad-'+digit+')');
+  flIn.setAttribute('class','candle-flame-in');
+  svg.appendChild(flIn);
+
+  // append flicker animation styles once
+  if(!document.getElementById('candle-flame-style')){
+    const style=document.createElement('style');
+    style.id='candle-flame-style';
+    style.textContent=`
+      @keyframes candleFlameOut{0%{transform:scaleX(1) rotate(-3deg)}100%{transform:scaleX(0.82) rotate(3deg)}}
+      @keyframes candleFlameIn{0%{transform:scaleX(1)}100%{transform:scaleX(0.78)}}
+      .candle-flame-out{animation:candleFlameOut 0.35s ease-in-out infinite alternate;transform-origin:29.5px 4px}
+      .candle-flame-in{animation:candleFlameIn 0.3s ease-in-out infinite alternate;transform-origin:29.5px 0px}
+    `;
+    document.head.appendChild(style);
+  }
+
+  return svg;
+}
+
+/* Drop the "2" then "0" candle-digits from the top of the screen,
+   landing side by side on top of the cake, after decorations settle */
+function launchNumber(){
+  const rect=getCakeRect();
+  const S=SCALE;
+  const cx=rect.left+rect.width/2;
+  const L3y=rect.top + (CANVAS_BASE_H*S - S*18 - S*76 - S*66 + S*5 - S*56 + S*5);
+
+  const digitW=34*S, digitH=80*S; // normal candle size, but still clearly visible above the cake
+  const gap=10*S;
+  const totalW=digitW*2+gap;
+  const baseX=cx-totalW/2;
+  const candleBodyH=68*S; // matches viewBox proportion (140 units scaled)
+  const endY=L3y-candleBodyH+S*6;
+
+  const digits=[
+    {ch:'2', top:'#ffe0ea', bottom:'#e04488', x:baseX, delay:0},
+    {ch:'0', top:'#fff5d0', bottom:'#e89010', x:baseX+digitW+gap, delay:1000}
+  ];
+
+  digits.forEach(d=>{
+    const el=document.createElement('div');
+    el.className='fly-deco';
+    el.style.width=digitW+'px';
+    el.style.height=digitH+'px';
+    el.appendChild(makeDigitCandle(d.ch, d.top, d.bottom));
+
+    const startX=d.x;
+    const startY=-digitH-40;
+    const endX=d.x;
+    flyDropDigit(el, startX, startY, endX, endY, d.delay, 1800);
+  });
+}
+
+/* Gentle drop-from-top animation for the candle digits */
+function flyDropDigit(el, startX, startY, endX, endY, delay, duration){
+  el.style.left='0px';el.style.top='0px';
+  el.style.opacity='0';
+  document.body.appendChild(el);
+
+  let startTime=null;
+  function animate(ts){
+    if(!startTime) startTime=ts;
+    const elapsed=ts-startTime-delay;
+    if(elapsed<0){requestAnimationFrame(animate);return;}
+    const t=Math.min(elapsed/duration,1);
+    const e=easeOutQuint(t);
+    const x=startX+(endX-startX)*e;
+    const y=startY+(endY-startY)*e;
+    const scale=0.85+0.15*e;
+    el.style.opacity=Math.min(t*3,1).toString();
+    el.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
+    if(t<1){requestAnimationFrame(animate);}
+    else{
+      el.style.transform=`translate(${endX}px,${endY}px) scale(1)`;
+      el.style.opacity='1';
+    }
+  }
+  requestAnimationFrame(animate);
+  flyingDecos.push(el);
+}
+
+/* Get absolute position of cake canvas on screen */
+function getCakeRect(){
+  return document.getElementById('cake-canvas').getBoundingClientRect();
+}
+
+/* Animate one flying decoration from start to final position */
+function flyDeco(el, startX, startY, endX, endY, delay, duration, onArrive){
+  el.style.left='0px';el.style.top='0px';
+  el.style.opacity='0';
+  document.body.appendChild(el);
+
+  const arcDir=Math.random()>0.5?1:-1;
+  const arcAmt=40+Math.random()*50;
+  const startRot=(Math.random()-0.5)*100;
+
+  let startTime=null;
+  function animate(ts){
+    if(!startTime) startTime=ts;
+    const elapsed=ts-startTime-delay;
+    if(elapsed<0){requestAnimationFrame(animate);return;}
+    const t=Math.min(elapsed/duration,1);
+    const e=easeInOutCubic(t);
+    const x=startX+(endX-startX)*e;
+    const y=startY+(endY-startY)*e;
+    const scale=0.4+(1-0.4)*easeOutQuint(t);
+    const arc=Math.sin(t*Math.PI)*arcAmt*arcDir;
+    const rot=startRot*(1-e);
+    el.style.opacity=Math.min(t*4,1).toString();
+    el.style.transform=`translate(${x+arc}px,${y}px) scale(${scale}) rotate(${rot}deg)`;
+    if(t<1){requestAnimationFrame(animate);}
+    else{
+      el.style.transform=`translate(${endX}px,${endY}px) scale(1) rotate(0deg)`;
+      el.style.opacity='1';
+      if(onArrive) onArrive();
+    }
+  }
+  requestAnimationFrame(animate);
+  flyingDecos.push(el);
+}
+
+/* ============================================================
+   LAUNCH ALL DECORATIONS after cake finishes
+   ============================================================ */
+function launchDecorations(){
+  const rect=getCakeRect();
+  const S=SCALE;
+  const cx=rect.left+rect.width/2;
+  // Layer geometry mirrored from canvas math
+  const H=rect.height;
+  const L1y=rect.top + (CANVAS_BASE_H*S - S*18 - S*76);
+  const L2y=rect.top + (CANVAS_BASE_H*S - S*18 - S*76 - S*66 + S*5);
+  const L3y=rect.top + (CANVAS_BASE_H*S - S*18 - S*76 - S*66 + S*5 - S*56 + S*5);
+  const L1w=S*282, L2w=S*210, L2h=S*66, L1h=S*76;
+
+  // Base stagger: each item starts 400ms after the previous one
+  // Duration of each flight: 1400ms (slow & beautiful)
+  const STAGGER = 400;
+  const FLY_DUR = 1400;
+  let itemIndex = 0;
+
+  /* ---- ROSETTES on Layer 3 top — come first ---- */
+  const rosetteOffsets=[-S*42,-S*14,S*14,S*42];
+  rosetteOffsets.forEach((ox,i)=>{
+    const el=document.createElement('div');el.className='fly-deco';el.style.width='30px';el.style.height='30px';
+    el.appendChild(makeSVGRosette());
+    const start=randomEdgePoint();
+    const endX=cx+ox-15;const endY=L3y-S*4-15;
+    flyDeco(el, start.x, start.y, endX, endY, itemIndex*STAGGER, FLY_DUR);
+    itemIndex++;
+  });
+
+  /* ---- FONDANT FLOWERS on Layer 2 ---- */
+  const flowerColors=['#ff88cc','#ffcc44','#88ddff','#aaff88','#ff9966'];
+  const flowerCenters=['#fff4c0','#ffe0a0','#fffce0','#e0ffe0','#ffe4c0'];
+  const flowerOffsets=[-L2w/2+S*18, -L2w/2+S*52, 0, L2w/2-S*52, L2w/2-S*18];
+  flowerOffsets.forEach((ox,i)=>{
+    const el=document.createElement('div');
+    el.className='fly-deco';
+    el.style.width='32px';el.style.height='32px';
+    el.appendChild(makeSVGFlower(flowerColors[i], flowerCenters[i]));
+    const start=randomEdgePoint();
+    const endX=cx+ox-16;
+    const endY=L2y+L2h*0.38;
+    flyDeco(el, start.x, start.y, endX, endY, itemIndex*STAGGER, FLY_DUR);
+    itemIndex++;
+  });
+
+  /* ---- PEARLS on Layer 1 — come together in quick succession ---- */
+  const pearlCount=12;
+  for(let i=0;i<pearlCount;i++){
+    const angle=(i/pearlCount)*Math.PI*2;
+    const el=document.createElement('div');
+    el.className='fly-deco';el.style.width='14px';el.style.height='14px';
+    el.appendChild(makeSVGPearl());
+    const start=randomEdgePoint();
+    const endX=cx+Math.cos(angle)*(L1w/2-S*7)-7;
+    const endY=L1y+S*4+Math.sin(angle)*S*5-7;
+    // Pearls stagger faster among themselves (150ms each)
+    flyDeco(el, start.x, start.y, endX, endY, itemIndex*STAGGER + i*150, FLY_DUR);
+  }
+  itemIndex += 2; // pearls count as 2 slots
+
+  /* ---- BOW on Layer 1 center — arrives last ---- */
+  const bowEl=document.createElement('div');
+  bowEl.className='fly-deco';bowEl.style.width='44px';bowEl.style.height='28px';
+  bowEl.appendChild(makeSVGBow());
+  const bowStart=randomEdgePoint();
+  const bowEndX=cx-22;
+  const bowEndY=L1y+L1h*0.38+S*3;
+  flyDeco(bowEl, bowStart.x, bowStart.y, bowEndX, bowEndY, itemIndex*STAGGER, FLY_DUR+200);
+  itemIndex++;
+}
+
+function removeAllDecos(){
+  flyingDecos.forEach(e=>{if(e.parentNode)e.parentNode.removeChild(e);});
+  flyingDecos=[];
+}
+
+/* ===== ANIMATION LOOP ===== */
+let cakeAnim=null;
+function animateCake(onDone){
+  const canvas=document.getElementById('cake-canvas');
+  let prog=0;const duration=2600;let start=null;
+  function step(ts){
+    if(!start)start=ts;
+    prog=Math.min((ts-start)/duration,1);
+    drawCake(canvas,prog);
+    if(prog<1){cakeAnim=requestAnimationFrame(step);}
+    else{cakeAnim=null;if(onDone)onDone();}
+  }
+  cakeAnim=requestAnimationFrame(step);
+}
+
+/* ===== COUNTDOWN ===== */
+function runCountdown(done){
+  const screen=document.getElementById('cd-screen');
+  const num=document.getElementById('cd-num');
+  const lbl=document.getElementById('cd-label');
+  let n=3;
+  function show(val){
+    num.className='';void num.offsetWidth;num.className='cd-in';
+    if(val===0){num.textContent='GO!';num.style.fontSize='clamp(80px,20vw,120px)';num.style.color='#ffd700';num.style.textShadow='0 0 40px #ffd700,0 0 80px #ffaa00';lbl.textContent='';}
+    else{num.textContent=val;num.style.fontSize='';num.style.color='#fff';num.style.textShadow='0 0 60px #ff6b9d,0 0 120px #ff3377';lbl.textContent='Get Ready...';}
+  }
+  show(3);
+  const t=setInterval(()=>{
+    n--;
+    if(n<0){clearInterval(t);num.className='cd-out';setTimeout(()=>{screen.style.transition='opacity 0.7s';screen.style.opacity='0';setTimeout(()=>{screen.style.display='none';done();},700);},320);return;}
+    show(n);
+  },1000);
+}
+
+/* ===== CONFETTI ===== */
+let confInt=null;
+function spawnConf(){
+  for(let i=0;i<7;i++){
+    const c=document.createElement('div');c.className='conf';
+    const w=5+Math.random()*9,isC=Math.random()>0.45;
+    c.style.cssText=`left:${Math.random()*100}%;top:0;width:${w}px;height:${w}px;background:${COLS[Math.floor(Math.random()*COLS.length)]};border-radius:${isC?'50%':'2px'};animation-duration:${2.5+Math.random()*2}s;animation-delay:${Math.random()*0.4}s`;
+    document.body.appendChild(c);setTimeout(()=>c.remove(),5000);
+  }
+}
+
+/* ===== MAIN SEQUENCE ===== */
+function startScene(){
+  document.getElementById('scene').classList.add('show');
+  document.getElementById('cake-glow').classList.add('show');
+  setTimeout(()=>{
+    document.getElementById('cake-svg-wrap').classList.add('show');
+    animateCake(()=>{
+      // After cake finishes, launch flying decorations
+      setTimeout(()=>launchDecorations(), 200);
+      setTimeout(()=>launchDrips(), 200);
+      setTimeout(()=>launchNumber(), 8800);
+      setTimeout(()=>document.getElementById('bday-text').classList.add('show'),800);
+      setTimeout(()=>document.getElementById('sub-text').classList.add('show'),1200);
+      setTimeout(()=>{confInt=setInterval(spawnConf,260);setTimeout(()=>{clearInterval(confInt);confInt=null;},5500);},1000);
+      setTimeout(()=>document.getElementById('replay-btn').classList.add('show'),11800);
+    });
+  },300);
+}
+
+/* ===== SLIDE OUT AND TYPE MESSAGE ===== */
+function buildBunting(containerId){
+  const c=document.getElementById(containerId);
+  if(c.childElementCount>0)return;
+  const colors=['#ff6b9d','#ffd166','#80b8ff','#70eeaa','#cc88ff'];
+  const n=6;
+  const w=140; // width of bunting strip
+  const startY=10;
+  // string
+  const svgNS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('width',w);svg.setAttribute('height','90');
+  svg.style.position='absolute';svg.style.top='0';svg.style.left='0';
+  const path=document.createElementNS(svgNS,'path');
+  path.setAttribute('d',`M0,${startY} Q${w/2},${startY+30} ${w},${startY}`);
+  path.setAttribute('stroke','#caa');path.setAttribute('stroke-width','2');path.setAttribute('fill','none');
+  svg.appendChild(path);
+  for(let i=0;i<n;i++){
+    const t=(i+0.5)/n;
+    const x=t*w;
+    const y=startY + (1-Math.pow(2*t-1,2))*30; // matches the quad curve approx
+    const flag=document.createElementNS(svgNS,'path');
+    flag.setAttribute('d',`M${x-12},${y} L${x+12},${y} L${x},${y+24} Z`);
+    flag.setAttribute('fill',colors[i%colors.length]);
+    svg.appendChild(flag);
+  }
+  c.appendChild(svg);
+}
+
+function goToTyping(){
+  const scene=document.getElementById('scene');
+  scene.classList.add('slide-out');
+  flyingDecos.forEach(el=>{
+    if(!el.parentNode)return;
+    const cur=getComputedStyle(el).transform;
+    el.style.transform = cur==='none' ? 'translateX(120vw)' : cur+' translateX(120vw)';
+    el.classList.add('slide-out');
+  });
+  setTimeout(()=>{
+    const ts=document.getElementById('typing-screen');
+    ts.classList.add('show');
+    buildBunting('bunting-left');
+    buildBunting('bunting-right');
+    typeMessage('Happy Birthday', document.getElementById('happy-text'), ()=>{
+      document.getElementById('happy-cursor').style.display='none';
+      setTimeout(()=>{
+        typeMessage('Welcome Habiba in 20 years', document.getElementById('typing-text'), ()=>{
+          document.getElementById('typing-cursor').style.display='none';
+          setTimeout(()=>document.getElementById('view-letter-btn').classList.add('show'),400);
+        });
+      },300);
+    });
+  },900);
+}
+
+function typeMessage(text, el, onDone){
+  let i=0;
+  el.textContent='';
+  function step(){
+    if(i<=text.length){
+      el.textContent=text.slice(0,i);
+      i++;
+      setTimeout(step, 90);
+    } else if(onDone){
+      onDone();
+    }
+  }
+  step();
+}
+
+function replayAll(){
+  clearInterval(confInt);confInt=null;
+  removeAllDecos();
+  document.querySelectorAll('.conf').forEach(e=>e.remove());
+  if(cakeAnim){cancelAnimationFrame(cakeAnim);cakeAnim=null;}
+  const canvas=document.getElementById('cake-canvas');
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  ['bday-text','sub-text'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('show');});
+  document.getElementById('cake-svg-wrap').classList.remove('show');
+  document.getElementById('cake-glow').classList.remove('show');
+  document.getElementById('replay-btn').classList.remove('show');
+  document.getElementById('scene').classList.remove('show');
+  const sc=document.getElementById('cd-screen');
+  sc.style.display='flex';sc.style.transition='none';sc.style.opacity='0';
+  setTimeout(()=>{sc.style.transition='opacity 0.5s';sc.style.opacity='1';setTimeout(()=>runCountdown(startScene),500);},50);
+}
+
+/* ===== LETTER TEXT ===== */
+const LETTER_TEXT = `كل سنة وأنتِ طيبة 🌸
+وعقبال مليون سنة
+وأنتِ بصحة وسعادة 💕
+وتفضلي في طاعة الله
+وطاعة الله ورسوله 🤍`;
+
+const LETTER_TEXT2_PART1 = `<div style="text-align:center;margin-bottom:14px;font-size:22px;letter-spacing:4px;color:rgba(255,255,255,0.5);">✦ ✦ ✦</div>
+<p style="margin-bottom:14px;">إن شاء الله طول العمر وتفضلي دايمًا في قرب من ربنا، وتطوري نفسك في دينك أكتر وأكتر — زي ما إنتِ كويسة في الدراسة كده.</p>
+<p style="margin-bottom:14px;">وخلي دايمًا في دماغك وبالك الحديث النبوي الشريف:</p>`;
+
+const LETTER_TEXT2_PART2 = `<div style="background:rgba(255,255,255,0.12);border-right:3px solid rgba(255,255,255,0.6);border-radius:8px;padding:12px 16px;margin-bottom:14px;font-style:italic;line-height:1.9;">
+❝ سبعةٌ يُظِلُّهم الله في ظِلِّه... ومنهم: <strong style="color:#ffe0a0;">الشابُّ الذي نشأ في طاعة الله</strong> ❞
+</div>
+<p style="margin-bottom:14px;">كنزٌ عظيم — استفادي بيه، وخلي الدنيا آخر همك. وكل ما تطوري في دينك هتلاقي دنيتك سهلة.</p>
+<p style="margin-bottom:14px;">وكوني عارفة — طول ما إنتِ غريبة بين الناس، اعرفي إنك على صواب، لأن كما قال النبي ﷺ:</p>
+<div style="background:rgba(255,255,255,0.12);border-right:3px solid rgba(255,255,255,0.6);border-radius:8px;padding:12px 16px;margin-bottom:10px;font-style:italic;line-height:1.9;">
+❝ سيأتي على الناس زمانٌ... <strong style="color:#ffe0a0;">القابضُ على دينه كالقابض على الجمر</strong> ❞
+</div>
+<div style="text-align:center;margin-top:14px;font-size:20px;letter-spacing:4px;color:rgba(255,255,255,0.5);">✦ ✦ ✦</div>`;
+
+const LETTER_TEXT3 = `<div style="text-align:center;margin-bottom:14px;font-size:22px;letter-spacing:4px;color:rgba(255,255,255,0.5);">✦ ✦ ✦</div>
+<p style="margin-bottom:14px;">ونصيحة ليكِ في الدنيا — أي حاجة تاخدي فيها خطوة، خلي نيتك تكون لله.</p>
+<p style="margin-bottom:14px;">بتذاكري عشان تفرحي أهلك؟ ده بِر، وده يفرح ربنا. قولي: <strong style="color:#ffe0a0;">"يارب أنا بذاكر عشان أفرحهم"</strong> — هتلاقي ربنا بيعينك وبتنجحي بسبب كده.</p>
+<p style="margin-bottom:14px;">واعملي كده مع أي حاجة في حياتك.</p>
+<div style="background:rgba(255,255,255,0.12);border-right:3px solid rgba(255,255,255,0.6);border-radius:8px;padding:12px 16px;margin-bottom:14px;line-height:1.9;">
+وآخر حاجة — إنك تكوني <strong style="color:#ffe0a0;">راضية</strong> بأي حاجة ربنا يجيبها. ممكن في الأول تضيقي، ده طبيعي — بس قولي: <strong style="color:#ffe0a0;">"الحمد لله"</strong>، عشان لما ربنا يشوفك راضية هيراضيكِ. 🤍
+</div>
+<p style="margin-bottom:14px;">ربنا يوفقك في حياتك وتكون سنة سعيدة عليكِ. 🌸</p>
+<div style="text-align:center;margin-top:14px;font-size:20px;letter-spacing:4px;color:rgba(255,255,255,0.5);">✦ ✦ ✦</div>`;
+
+const LETTER_TEXT4 = `<div style="text-align:center;margin-bottom:14px;font-size:22px;letter-spacing:4px;color:rgba(255,255,255,0.5);">✦ ✦ ✦</div>
+<p style="margin-bottom:14px;">آخر حاجة — معلش لو حصلك لغبطة أو حاجة إنتِ مش متعودة عليها، بس مكانش ينفع أعدّي مناسبة زي دي انا كنت مجهز من فتره بس ملقتش حاجه احسن من كده . 🌸</p>
+<p style="margin-bottom:14px;">وبحب أعمل حاجة مميزة، فحبيت أعمل الموقع ده مخصوص — وكمان عشان مش عايز يكون في بيننا أي كلام، فحبيت أوصّل رسالة بالطريقة المميزة دي، لأني بحب التميز.</p>
+<div style="background:rgba(255,255,255,0.12);border-right:3px solid rgba(255,255,255,0.6);border-radius:8px;padding:12px 16px;margin-bottom:14px;line-height:1.9;">
+وغير كده مش عايز يكون في بيننا أي حاجة غلط، لأنك في زمن قليل فيه الناس المحترمة — <strong style="color:#ffe0a0;">وإن يكون في حد زي طنط يقدر يحافظ عليكِ</strong>، ربنا يخليها. 🤍
+</div>
+<p style="margin-bottom:14px;">واللينك اللي إنتِ دخلتِ بيه ده هيفضل موجود على طول — كل مرة تدخلي هتلاقي الموقع موجود وتقدري تحتفظي بيه.</p>
+<p style="margin-bottom:6px;text-align:center;font-size:20px;">وسلامٌ حين نلتقي 🕊️</p>
+<div style="text-align:center;margin-top:14px;font-size:20px;letter-spacing:4px;color:rgba(255,255,255,0.5);">✦ ✦ ✦</div>`;
+function showMoreText(){
+  const wrap=document.getElementById('show-more-wrap');
+  const lc2=document.getElementById('letter-content2');
+  wrap.remove();
+  const div=document.createElement('div');
+  div.innerHTML=LETTER_TEXT2_PART2;
+  div.style.opacity='0';
+  div.style.transition='opacity 0.6s ease';
+  lc2.appendChild(div);
+  setTimeout(()=>{
+    div.style.opacity='1';
+    setTimeout(()=>{ lc2.scrollTo({top:lc2.scrollHeight, behavior:'smooth'}); },200);
+  },50);
+}
+
+/* ===== PAGE NAVIGATION ===== */
+let currentPage = 1;
+
+function goToPage(n){
+  const card  = document.getElementById('page-flip-card');
+  const face1 = document.getElementById('face-1');
+  const face2 = document.getElementById('face-2');
+  const face3 = document.getElementById('face-3');
+  const face4 = document.getElementById('face-4');
+  const bookOpen = document.getElementById('book-open');
+  const isMobile = window.innerWidth <= 600;
+
+  face3.classList.remove('active');
+  face4.classList.remove('active');
+
+  if(n === 1){
+    /* Restore left panel, reset all mobile classes, unflip card */
+    bookOpen.classList.remove('content-page');
+    face1.classList.remove('mobile-hidden');
+    face2.classList.remove('mobile-active');
+    card.style.display = 'block';
+    card.classList.remove('flipped');
+    setTimeout(()=>card.style.pointerEvents='auto', 750);
+
+  } else if(n === 2){
+    card.style.display = 'block';
+    if(isMobile){
+      /* Mobile: NO 3D flip — use slide-in like page-extra instead.
+         This avoids preserve-3d bugs in Android WebView / WhatsApp browser */
+      bookOpen.classList.add('content-page');
+      face1.classList.add('mobile-hidden');
+      requestAnimationFrame(()=>{
+        requestAnimationFrame(()=>{
+          face2.classList.add('mobile-active');
+          card.style.pointerEvents = 'auto';
+        });
+      });
+    } else {
+      /* Desktop: normal 3D flip */
+      card.classList.add('flipped');
+      setTimeout(()=>card.style.pointerEvents='auto', 750);
+    }
+
+  } else if(n === 3){
+    bookOpen.classList.add('content-page');
+    if(!isMobile) card.classList.add('flipped');
+    setTimeout(()=>{
+      card.style.display = 'none';
+      /* reset mobile face classes once card is hidden */
+      face1.classList.remove('mobile-hidden');
+      face2.classList.remove('mobile-active');
+      face3.classList.add('active');
+    }, isMobile ? 100 : 400);
+
+  } else if(n === 4){
+    bookOpen.classList.add('content-page');
+    card.style.display = 'none';
+    setTimeout(()=>face4.classList.add('active'), 100);
+  }
+  currentPage = n;
+}
+
+function flipPage(){ goToPage(2); }
+function flipBack(){ goToPage(1); }
+
+/* ===== BOOK FUNCTIONS ===== */
+function showBook(){
+  const overlay=document.getElementById('book-overlay');
+  const closed=document.getElementById('book-closed');
+  const open=document.getElementById('book-open');
+  open.classList.remove('show','animate');
+  closed.style.display='flex';
+  overlay.classList.add('show');
+  // wiggle after a short delay
+  setTimeout(()=>{
+    closed.classList.remove('wiggle');
+    void closed.offsetWidth;
+    closed.classList.add('wiggle');
+  },300);
+}
+
+function openBook(){
+  const closed=document.getElementById('book-closed');
+  const open=document.getElementById('book-open');
+  // fill all pages
+  document.getElementById('letter-content').innerHTML=LETTER_TEXT.replace(/\n/g,'<br>');
+  const lc2=document.getElementById('letter-content2');
+  lc2.innerHTML=LETTER_TEXT2_PART1+
+    `<div id="show-more-wrap" style="text-align:center;margin:10px 0;">
+      <button onclick="showMoreText()" style="
+        background:rgba(255,255,255,0.15);
+        border:1.5px solid rgba(255,255,255,0.5);
+        color:#fff;font-family:'Amiri',serif;font-size:15px;font-weight:700;
+        border-radius:20px;padding:8px 20px;cursor:pointer;
+        direction:rtl;letter-spacing:0.5px;
+        animation:tapPulse 1.4s ease-in-out infinite;
+      ">عرض بقية الكلام في الأسفل ▼</button>
+    </div>`;
+  document.getElementById('letter-content3').innerHTML=LETTER_TEXT3;
+  document.getElementById('letter-content4').innerHTML=LETTER_TEXT4;
+  // reset to page 1
+  const card=document.getElementById('page-flip-card');
+  document.getElementById('book-open').classList.remove('content-page');
+  document.getElementById('face-1').classList.remove('mobile-hidden');
+  document.getElementById('face-2').classList.remove('mobile-active');
+  card.style.display='block';
+  card.classList.remove('flipped');
+  card.style.pointerEvents='auto';
+  document.getElementById('face-3').classList.remove('active');
+  document.getElementById('face-4').classList.remove('active');
+  currentPage=1;
+  closed.style.transition='opacity 0.3s,transform 0.3s';
+  closed.style.opacity='0';closed.style.transform='scale(0.85)';
+  setTimeout(()=>{
+    closed.style.display='none';
+    open.classList.add('show','animate');
+  },300);
+}
+
+function closeBook(){
+  const overlay=document.getElementById('book-overlay');
+  const open=document.getElementById('book-open');
+  overlay.classList.remove('show');
+  setTimeout(()=>{
+    open.classList.remove('show','animate');
+    const closed=document.getElementById('book-closed');
+    closed.style.opacity='1';closed.style.transform='';closed.style.display='flex';
+  },600);
+}
+
+makeFloats();
+runCountdown(startScene);
+window.addEventListener('resize',()=>{resizeCanvas();});
+</script>
+</body>
+</html>
